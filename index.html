@@ -3,32 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Leverage System V3.8.5</title>
-    
+    <title>Daily Leverage System V3.8.6</title>
     <link rel="icon" type="image/png" href="logoforapp.png">
     <link rel="apple-touch-icon" href="logoforapp.png">
     <link rel="manifest" href="manifest.json">
-
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Daily Leverage">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#2ecc71">
-
     <style>
         :root { 
-            --bg-color: #eef2f3; 
-            --note-color: #fff9c4; 
-            --accent-color: #333; 
-            --highlight-color: #2ecc71; 
-            --color-vision: #2f3640; 
-            --color-milestone: #7f8c8d; 
-            --color-focus: #2ecc71; 
-            --color-quarter: #f1c40f;
+            --bg-color: #eef2f3; --note-color: #fff9c4; --accent-color: #333; --highlight-color: #2ecc71; 
+            --color-vision: #2f3640; --color-milestone: #7f8c8d; --color-focus: #2ecc71; --color-quarter: #f1c40f;
         }
         * { box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background-color: var(--bg-color); display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; padding-bottom: 80px; }
         .main-content { width: 100%; max-width: 500px; display: flex; flex-direction: column; align-items: center; padding: 15px; flex-grow: 1; }
-
         .navigator { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; background: white; padding: 8px 20px; border-radius: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .nav-arrow { cursor: pointer; font-size: 1.2rem; color: #333; user-select: none; padding: 0 10px; }
         .nav-arrow.disabled { opacity: 0.1; cursor: not-allowed; pointer-events: none; }
@@ -36,96 +26,53 @@
         .nav-main-text { font-weight: bold; font-size: 0.9rem; display: block; transition: color 0.3s ease; color: #333; }
         .nav-sub-text { font-size: 0.75rem; color: #777; transition: color 0.3s ease; }
         .is-current { color: var(--highlight-color) !important; }
-
         #backup-reminder { width: 100%; background: #e74c3c; color: white; padding: 10px; border-radius: 10px; margin-bottom: 15px; font-size: 12px; text-align: center; display: none; cursor: pointer; }
-
         .note-container { width: 100%; height: 530px; perspective: 1000px; position: relative; margin-bottom: 20px; }
         .note-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
         .flipped .note-inner { transform: rotateY(180deg); }
-        
-        .note-front, .note-back { 
-            position: absolute; 
-            width: 100%; 
-            height: 100%; 
-            backface-visibility: hidden; 
-            -webkit-backface-visibility: hidden;
-            background: var(--note-color); 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
-            padding: 25px 25px 45px 25px; 
-            border-bottom-right-radius: 50px 5px; 
-            display: flex; 
-            flex-direction: column; 
-        }
+        .note-front, .note-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--note-color); box-shadow: 0 10px 25px rgba(0,0,0,0.1); padding: 25px 25px 45px 25px; border-bottom-right-radius: 50px 5px; display: flex; flex-direction: column; }
         .note-front { z-index: 2; transform: rotateY(0deg); }
         .note-back { transform: rotateY(180deg); background: #fffde7; z-index: 1; }
-
-        /* CRITICAL FLIP OVERLAY FIX */
         .flipped .note-front { pointer-events: none !important; z-index: 1; }
         .flipped .note-back { pointer-events: auto !important; z-index: 10; }
-
         .clipboard-bar { position: absolute; bottom: 12px; left: 12px; display: flex; gap: 6px; z-index: 20; }
         .clip-btn { background: #333; color: #fff; border: none; border-radius: 4px; padding: 5px 9px; font-size: 9px; font-weight: bold; cursor: pointer; transition: all 0.2s ease; opacity: 0.9; }
         .clip-btn:hover { opacity: 1; background: #000; }
         .clip-btn:active { transform: scale(0.95); }
-
         .flip-btn { position: absolute; bottom: 12px; right: 12px; background: #333; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 9px; font-weight: bold; padding: 5px 10px; z-index: 30; user-select: none; }
         .flip-btn:hover { background: #000; }
-
         .history-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
         .history-card-container { height: 260px; perspective: 1000px; position: relative; }
         .history-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
-        .h-front, .h-back { 
-            position: absolute; 
-            width: 100%; 
-            height: 100%; 
-            backface-visibility: hidden; 
-            -webkit-backface-visibility: hidden;
-            background: var(--note-color); 
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
-            padding: 12px 12px 35px 12px; 
-            border-bottom-right-radius: 20px 3px; 
-            display: flex; 
-            flex-direction: column; 
-            font-size: 11px; 
-            overflow: hidden; 
-        }
+        .h-front, .h-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--note-color); box-shadow: 0 4px 10px rgba(0,0,0,0.05); padding: 12px 12px 35px 12px; border-bottom-right-radius: 20px 3px; display: flex; flex-direction: column; font-size: 11px; overflow: hidden; }
         .h-front { z-index: 2; transform: rotateY(0deg); }
         .h-back { transform: rotateY(180deg); background: #fffde7; z-index: 1; }
         .flipped .history-card-inner { transform: rotateY(180deg); }
         .flipped .h-front { pointer-events: none !important; z-index: 1; }
         .flipped .h-back { pointer-events: auto !important; z-index: 10; }
-
         .h-entry { margin-bottom: 4px; border-bottom: 1px solid rgba(0,0,0,0.03); line-height: 1.3; word-wrap: break-word; }
-
         .section { margin-bottom: 10px; }
         .gold { color: #b8860b; font-weight: bold; font-size: 1.05rem; margin-bottom: 10px; }
         .input-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 5px; }
         textarea.edit-input { flex: 1; border: none; border-bottom: 1px dashed #bbb; background: transparent; font-size: 14px; outline: none; resize: none; overflow: hidden; min-height: 20px; line-height: 1.4; font-family: inherit; }
         .lock-notice { font-size: 10px; color: #e74c3c; font-weight: bold; margin-bottom: 5px; display: none; text-align: center; width: 100%; }
-
         .footer-nav { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; padding: 12px 25px; background: white; border-radius: 50px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); z-index: 1000; }
         .footer-link { text-decoration: none; color: #777; font-size: 11px; font-weight: bold; cursor: pointer; letter-spacing: 1px; }
         .footer-link.active { color: #2ecc71; border-bottom: 2px solid #2ecc71; }
-
         .view-panel { width: 100%; display: none; flex-direction: column; align-items: center; }
         .view-panel.active { display: flex; }
         .content-card { background: white; padding: 25px; border-radius: 15px; width: 100%; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-
         .about-text p { font-size: 14px; line-height: 1.6; color: #444; margin-bottom: 15px; }
         .equation-box { background: #f9f9f9; padding: 15px; border-left: 4px solid #b8860b; margin: 20px 0; }
         .about-list { list-style: none; padding: 0; font-size: 14px; }
         .about-list li { margin-bottom: 10px; line-height: 1.5; }
-        
         .disclaimer-box { margin-top: 30px; padding: 15px; border-top: 1px solid #eee; background: #fafafa; border-radius: 10px; }
         .disclaimer-title { font-weight: bold; color: #e74c3c; font-size: 13px; margin-bottom: 5px; display: block; }
         .disclaimer-text { font-size: 12px; color: #666; line-height: 1.5; font-style: italic; }
-
-        /* PYRAMID BOARD STYLES */
         .pyramid { display: flex; flex-direction: column; align-items: center; width: 100%; background: white; border-radius: 15px; padding: 25px 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
         .tier-v2 { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 500; box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin-bottom: 12px; padding: 20px 15px; border-radius: 8px; transition: all 0.3s ease; }
         .tier-v2 h3 { font-size: 1.5rem; font-weight: 800; margin: 0 0 6px 0; opacity: 0.9; line-height: 1; }
         .tier-v2-content { font-size: 13px; line-height: 1.5; max-width: 90%; word-wrap: break-word; font-style: italic; }
-        
         #tier-3 { background: linear-gradient(135deg, #1e272e, var(--color-vision)); width: 100%; color: white; border-top: 4px solid #fff; }
         .tier-2-container-v2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 92%; margin-bottom: 12px; }
         .tier-2-part-v2 { background: linear-gradient(135deg, #f5f6fa, var(--color-milestone)); padding: 18px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.08); color: white; border-radius: 8px; }
@@ -133,12 +80,23 @@
         #tier-1 { background: linear-gradient(135deg, #1b8a5a, var(--color-focus)); width: 80%; color: white; }
         #tier-0 { background: linear-gradient(135deg, #e67e22, var(--color-quarter)); width: 65%; color: #2c3e50; margin-bottom: 0; }
         #tier-0 h3 { color: #2c3e50; }
+        .sync-status { font-size: 11px; padding: 6px 10px; border-radius: 20px; display: inline-block; margin-top: 4px; }
+        .sync-status.connected { background: #e8f8ef; color: #1b8a5a; }
+        .sync-status.disconnected { background: #fdecea; color: #c0392b; }
+        .sync-status.syncing { background: #fff8e1; color: #b8860b; }
+        .sync-status.error { background: #fdecea; color: #c0392b; }
+        .sync-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
+        .btn-sync { padding: 8px 12px; border: none; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; color: white; }
+        .btn-sync.connect { background: #0061FF; }
+        .btn-sync.push { background: #2ecc71; }
+        .btn-sync.pull { background: #e67e22; }
+        .btn-sync.disconnect { background: #95a5a6; }
+        .btn-sync:disabled { opacity: 0.5; cursor: not-allowed; }
     </style>
 </head>
 <body>
     <div class="main-content">
         <div id="backup-reminder" onclick="exportJSON()">⚠️ Backup Due! Click here to save data to your device.</div>
-
         <div class="navigator">
             <div id="nav-prev" class="nav-arrow" onclick="changeScope(-1)">❮</div>
             <div class="display-box" onclick="resetToCurrent()">
@@ -148,7 +106,6 @@
             <div id="nav-next" class="nav-arrow" onclick="changeScope(1)">❯</div>
         </div>
 
-        <!-- TODAY VIEW -->
         <div id="today-view" class="view-panel active">
             <div id="lock-msg" class="lock-notice">🔒 READ-ONLY: Notes older than yesterday are locked.</div>
             <div class="note-container" id="main-note">
@@ -165,13 +122,10 @@
                         <div id="sec-4" class="section" style="opacity:0.3; pointer-events:none;"><strong>[4] BEST</strong>
                             <div class="input-row"><input type="checkbox" id="check-4" onchange="autoSave()"><textarea class="edit-input" id="task-4" oninput="expand(this); autoSave()" rows="1"></textarea></div>
                         </div>
-                        
-                        <!-- DOWN-LEFT CLIPBOARD TOOLBAR -->
                         <div class="clipboard-bar" id="clip-bar">
-                            <button type="button" class="clip-btn" onclick="copyCurrentNote()" title="Copy MUST, NEXT, BEST & Brain Dump">📋 COPY DATA</button>
-                            <button type="button" class="clip-btn" onclick="pasteToCurrentNote()" title="Paste text from Clipboard">📥 PASTE DATA</button>
+                            <button type="button" class="clip-btn" onclick="copyCurrentNote()">📋 COPY DATA</button>
+                            <button type="button" class="clip-btn" onclick="pasteToCurrentNote()">📥 PASTE DATA</button>
                         </div>
-
                         <button type="button" class="flip-btn" onclick="flip('main-note')">FLIP ↻</button>
                     </div>
                     <div class="note-back">
@@ -183,41 +137,23 @@
             </div>
         </div>
 
-        <!-- HISTORY VIEW -->
         <div id="history-view" class="view-panel">
             <input type="text" id="hist-search" class="edit-input" style="background:white; border-radius:20px; padding:10px; margin-bottom:20px; text-align:center; max-width:300px;" placeholder="Search date or text..." oninput="renderHistory()">
             <div id="history-grid" class="history-grid"></div>
         </div>
 
-        <!-- VISION BOARD VIEW -->
         <div id="vision-view" class="view-panel">
             <div class="pyramid">
-                <div class="tier-v2" id="tier-3">
-                    <h3>3</h3>
-                    <div class="tier-v2-content" id="view-3">Set 3-Year Vision Statement</div>
-                </div>
+                <div class="tier-v2" id="tier-3"><h3>3</h3><div class="tier-v2-content" id="view-3"></div></div>
                 <div class="tier-2-container-v2">
-                    <div class="tier-2-part-v2" id="part-2a">
-                        <h3>2</h3>
-                        <div class="tier-v2-content" id="view-2a">Set Milestone A</div>
-                    </div>
-                    <div class="tier-2-part-v2" id="part-2b">
-                        <h3>2</h3>
-                        <div class="tier-v2-content" id="view-2b">Set Milestone B</div>
-                    </div>
+                    <div class="tier-2-part-v2" id="part-2a"><h3>2</h3><div class="tier-v2-content" id="view-2a"></div></div>
+                    <div class="tier-2-part-v2" id="part-2b"><h3>2</h3><div class="tier-v2-content" id="view-2b"></div></div>
                 </div>
-                <div class="tier-v2" id="tier-1">
-                    <h3>1</h3>
-                    <div class="tier-v2-content" id="view-1">Set Annual Focus</div>
-                </div>
-                <div class="tier-v2" id="tier-0">
-                    <h3>0</h3>
-                    <div class="tier-v2-content" id="view-0">Set Quarterly Objective</div>
-                </div>
+                <div class="tier-v2" id="tier-1"><h3>1</h3><div class="tier-v2-content" id="view-1"></div></div>
+                <div class="tier-v2" id="tier-0"><h3>0</h3><div class="tier-v2-content" id="view-0"></div></div>
             </div>
         </div>
 
-        <!-- SETTINGS VIEW -->
         <div id="settings-view" class="view-panel">
             <div class="content-card">
                 <h3>Settings</h3>
@@ -229,8 +165,17 @@
                 </div>
                 <div style="margin-bottom:12px;"><label style="font-size:11px; color:#1e272e; font-weight:bold;">VISION 3 (3 Year Vision)</label><input type="text" id="goal-3-input" style="width:100%; padding:8px; border:1px solid #ddd;"></div>
                 <div style="margin-bottom:15px;"><label style="font-size:11px;">WEEK STARTS</label><select id="week-start-select" style="width:100%; padding:8px; border:1px solid #ddd;"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div>
-                
                 <button type="button" onclick="saveSettings()" style="width:100%; padding:10px; background:#2ecc71; color:white; border:none; cursor:pointer; font-weight:bold; border-radius:5px;">Apply Changes</button>
+                <hr style="margin:20px 0;">
+                <h4 style="margin:0 0 8px 0;">☁️ Dropbox Sync</h4>
+                <div class="sync-row"><span id="dropbox-status" class="sync-status disconnected">Not connected</span></div>
+                <div class="sync-row">
+                    <button type="button" id="btn-dbx-connect" class="btn-sync connect" onclick="dropboxConnect()">Connect Dropbox</button>
+                    <button type="button" id="btn-dbx-push" class="btn-sync push" onclick="dropboxPushManual()" disabled>⬆ Push</button>
+                    <button type="button" id="btn-dbx-pull" class="btn-sync pull" onclick="dropboxPullManual()" disabled>⬇ Pull</button>
+                    <button type="button" id="btn-dbx-disconnect" class="btn-sync disconnect" onclick="dropboxDisconnect()" disabled>Disconnect</button>
+                </div>
+                <div style="font-size:10px; color:#777; line-height:1.5; margin-bottom:15px;">Sync stores one backup file in your Dropbox App Folder. Auto-push happens ~5s after you stop typing.</div>
                 <hr style="margin:20px 0;">
                 <button type="button" onclick="exportJSON()" style="width:100%; padding:8px; background:#3498db; color:white; border:none; margin-bottom:5px; cursor:pointer; border-radius:5px;">Export Backup</button>
                 <button type="button" onclick="document.getElementById('fileIn').click()" style="width:100%; padding:8px; background:#e67e22; color:white; border:none; cursor:pointer; border-radius:5px;">Import Backup</button>
@@ -238,39 +183,23 @@
             </div>
         </div>
 
-        <!-- ABOUT VIEW -->
         <div id="about-view" class="view-panel">
             <div class="content-card about-text">
                 <h2 style="margin-top:0;">Daily Leverage System</h2>
                 <span style="font-style: italic; color: #2ecc71; font-weight: bold; margin-bottom: 20px; display: block;">Master Your Day. Achieve Your Vision.</span>
-                <p>The Daily Leverage System is a high-performance application designed to help you master your focus through <b>The Daily Leverage Method</b>. Created by Bangladeshi productivity enthusiast <b>Munadil Shafat</b>, this framework is one of the world’s simplest and most effective systems for goal achievement.</p>
-
-                <div class="equation-box">
-                    <h3 style="margin-top:0;">The Science of the Equation: 0 + 1 + 2 = 4</h3>
-                    <p style="font-family: 'Courier New', monospace; font-weight: bold; margin-bottom: 0;">[Vision: 0] + [Lead: 1] + [Flow: 2] = [Victory: 4]</p>
-                </div>
-
+                <p>The Daily Leverage System is a high-performance application designed to help you master your focus through <b>The Daily Leverage Method</b>. Created by Bangladeshi productivity enthusiast <b>Munadil Shafat</b>.</p>
+                <div class="equation-box"><h3 style="margin-top:0;">The Science: 0 + 1 + 2 = 4</h3><p style="font-family: 'Courier New', monospace; font-weight: bold; margin-bottom: 0;">[Vision: 0] + [Lead: 1] + [Flow: 2] = [Victory: 4]</p></div>
                 <ul class="about-list">
-                    <li><b>0 (GOAL):</b> Your <b>North Star</b>. Every action must serve your ultimate purpose.</li>
-                    <li><b>1 (MUST):</b> Your <b>Lead Action</b>. The single most important move that defines your progress today.</li>
-                    <li><b>2 (NEXT):</b> Two <b>Flow Actions</b>. Supporting moves that maintain your momentum.</li>
-                    <li><b>= 4 (BEST):</b> The <b>Victory</b>. One more act that transforms a productive day into your Best day.</li>
+                    <li><b>0 (GOAL):</b> Your North Star.</li>
+                    <li><b>1 (MUST):</b> The single most important move.</li>
+                    <li><b>2 (NEXT):</b> Two supporting moves.</li>
+                    <li><b>= 4 (BEST):</b> One more act that makes it your Best day.</li>
                 </ul>
-
-                <p>This <b>"One More"</b> is your Leverage. It fuels a chain reaction that transforms vision into reality. Small daily wins lead to massive lifelong breakthroughs.</p>
-                
-                <div class="disclaimer-box">
-                    <span class="disclaimer-title">DISCLAIMER</span>
-                    <div class="disclaimer-text">
-                        This is a completely free and open-source application designed to gain leverage through daily focus. This app is not a replacement for traditional To-Do lists or Note-taking apps; rather, it is built to work alongside them. All your data is saved strictly in your local browser and is never stored on any server. Users are strongly advised to regularly export and back up their data at their own responsibility.
-                    </div>
-                </div>
-
-                <div style="font-size:11px; color:#999; text-align:center; margin-top:20px;">Version 3.8.5 (Fix: Flip Layering & Click Interception)</div>
+                <div class="disclaimer-box"><span class="disclaimer-title">DISCLAIMER</span><div class="disclaimer-text">Free and open-source. Data saved locally in your browser. Use Export/Backup regularly. Dropbox sync is optional and uses your own Dropbox account.</div></div>
+                <div style="font-size:11px; color:#999; text-align:center; margin-top:20px;">Version 3.8.6 (Dropbox Sync via PKCE)</div>
             </div>
         </div>
 
-        <!-- FOOTER NAVIGATION -->
         <div class="footer-nav">
             <div id="btn-today" class="footer-link active" onclick="switchTab('today')">TODAY</div>
             <div id="btn-history" class="footer-link" onclick="switchTab('history')">HISTORY</div>
@@ -280,42 +209,51 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/dropbox@10.46.0/dist/Dropbox-sdk.min.js"></script>
     <script>
+        /* ==================== DROPBOX CONFIG ==================== */
+        const DROPBOX_APP_KEY = "sl.u.AG5-r3Wlt244VSYDrGaIop9j8ZqEobPBA2i2r3KnLtvYdlWVpT2oHj5rUuCJZnh7fKaiYeYiuxAeLMOGkN-oT3pG_HAzyO6PaT7B75TQ_vadYQmPOBZZW0TihUl5mxAjsNIBz_WpwGYmHlxUXKCZDx6GaAYNyYMxCn-rbeurUGyXzpqJisgDkWOaFQ3VaXEQYV1j5tdYM5Roo-0uAQwFZzs3FC9W_boLVKZgjnNKgYlR5vnKaWvRkNFUPl58UcVNNfOdVCBxBfjBhy3Y96G7D_qQ-WUGrDpC52Y_uVQPrlbqG-0VnyxBuL7JkWw54SlY8b3E_DqGGEL2e6pZBGIBSWbTW0tG8J7HmcAU3k4cMv4u0cOpTwYlj_ZZacyhrPdted-CFJj-sMjCHzG7zg_77hKm10xX0lNsvNdsDyh0-wXJBZy2dqboU1YxmvQj9EZitXMqrwMMXNLEBDpDgPkv3FaE9-sWa0E1S-zSTdQwrTTgzqEbRIBwadrMJ8W-lVHi6g_k-8MF85Eq-VMQZ4AyBACLeTyaAbHcBqgr7rEd_-TXYa-3u4qbNspo966W_tUWo2a6hNYzWBSpj2QXlniLXj90qbFAJvjfO5WuxCdkIBDPtEosh6de_Vm-FsOAkRnL1oYJb16TCurSKahTYGPiuTT_hB_kLJkwfYtwqA9g83dtxnQeoGb9Fn8X4kx42r8XQf7Jy-zGZ5aUSsCaQIWlOhyEKdADqVTI5kCmpMgps4qaoaOhDslOfkbeahOjKyk-Xu-mnt-4SwdlJ8_6anITLkKszTxLdsXqBD-yG05gcwaYkvvQS5IdIUPNrbd4wVmjK0ejQUSwMsyuqnkAfpIZX4CjFzsddR3oU80_wMBFf_PbCqhfSkb8xk4wqDHw1gQZr5dWFKJnIT0rcvyy1UMJqheLeeQp7Wk7yQDjq2iMWWcH9umaagHHtzItdsLy4Drv2WpjhPoaTu27YAZgIkFn6HYc1MMgk7FDNuh_H7afP3_qUDOV9OhKA8G9pKPrcncDfe5dVs4FUA_ps-e_saQJJAX9tV9_n1YoV8nlvhoceEqCDb6Wjy5Be35fof5euFyP1fgXKP2YJYOSsmKDOOEVZVkR_aEs88nHCwb7IJninWhncZ40ralKEZVn5ohzZkFeSLMIZQrlunJ_s9T2JpPOTin-N8kbBL1-sclqiz3tUwkBl1wglUgMOcpB4kywGxA8n6hVKuU4LEgbD4hQCXs6XwZ6ce9_VUoUhNaujGGA4HR968wdHFeN82p2oG3sGMpjxafGjhzQC7i9KNEztrbRF6fiel5G2pC2ctQFhXgSL4dWS3YaG5VDnYejPnj6XFLOYhQ";
+        const REDIRECT_URI = window.location.origin + window.location.pathname;
+        const DBX_FILE_PATH = '/leverage_backup.json';
+        const LS_KEY_VERIFIER = 'levDbxVerifier';
+        const LS_KEY_REFRESH = 'levDbxRefresh';
+        const LS_KEY_SYNC_TS = 'levDbxLastSync';
+        let dbxClient = null;
+        let autoPushTimer = null;
+
+        /* ==================== APP CORE ==================== */
         function getSafeId(date) { return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0'); }
         let currentDay = new Date(); currentDay.setHours(0,0,0,0);
         const REAL_TODAY = new Date(); REAL_TODAY.setHours(0,0,0,0);
-        
         const YESTERDAY = new Date(REAL_TODAY); YESTERDAY.setDate(REAL_TODAY.getDate() - 1);
         const TOMORROW = new Date(REAL_TODAY); TOMORROW.setDate(REAL_TODAY.getDate() + 1);
-
         let activeTab = 'today';
         let viewingWeekStart = null;
 
-        window.onload = () => { 
+        window.onload = () => {
             const savedStart = localStorage.getItem('levWeekStart');
             if(savedStart !== null) document.getElementById('week-start-select').value = savedStart;
-            
             document.getElementById('goal-input').value = localStorage.getItem('levGoal') || "";
             document.getElementById('goal-1-input').value = localStorage.getItem('levGoal1') || "";
             document.getElementById('goal-2a-input').value = localStorage.getItem('levGoal2a') || "";
             document.getElementById('goal-2b-input').value = localStorage.getItem('levGoal2b') || "";
             document.getElementById('goal-3-input').value = localStorage.getItem('levGoal3') || "";
-            
             viewingWeekStart = getWeekStart(new Date());
             checkBackupReminder();
             updateVisionBoardDisplay();
-            refreshUI(); 
+            refreshUI();
+            initDropboxUI();
+            handleDropboxRedirect();
         };
 
         function getWeekStart(d) {
             let date = new Date(d);
-            let startDay = parseInt(localStorage.getItem('levWeekStart') || "0"); 
+            let startDay = parseInt(localStorage.getItem('levWeekStart') || "0");
             let diff = (date.getDay() - startDay + 7) % 7;
             date.setDate(date.getDate() - diff);
             date.setHours(0,0,0,0);
             return date;
         }
-
         function getWeekNumber(d) {
             let date = new Date(d);
             let startDay = parseInt(localStorage.getItem('levWeekStart') || "0");
@@ -324,66 +262,49 @@
             if (date < yearStart) return 1;
             return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
         }
-
         function hasAnyData(id) {
             const allNotes = JSON.parse(localStorage.getItem('levNotes') || "{}");
             const n = allNotes[id];
             return (n && (n.t1?.trim() || n.t2a?.trim() || n.t2b?.trim() || n.t4?.trim() || n.bd?.trim()));
         }
-
         function isWithin3DayWindow(d) {
             const time = d.getTime();
             return time === YESTERDAY.getTime() || time === REAL_TODAY.getTime() || time === TOMORROW.getTime();
         }
-
         function getPreviousDateWithData(startDate) {
             const allNotes = JSON.parse(localStorage.getItem('levNotes') || "{}");
             const sortedDates = Object.keys(allNotes).filter(id => hasAnyData(id)).sort((a,b) => new Date(b) - new Date(a));
-            
             let target = sortedDates.find(dateStr => new Date(dateStr) < startDate);
-            
             if (startDate.getTime() === TOMORROW.getTime()) return REAL_TODAY;
             if (startDate.getTime() === REAL_TODAY.getTime()) return YESTERDAY;
-            
             return target ? new Date(target) : null;
         }
-
         function getNextDateWithData(startDate) {
             const allNotes = JSON.parse(localStorage.getItem('levNotes') || "{}");
             const sortedDates = Object.keys(allNotes).filter(id => hasAnyData(id)).sort((a,b) => new Date(a) - new Date(b));
-            
             if (startDate.getTime() === YESTERDAY.getTime()) return REAL_TODAY;
             if (startDate.getTime() === REAL_TODAY.getTime()) return TOMORROW;
-
             let target = sortedDates.find(dateStr => new Date(dateStr) > startDate);
             return target ? new Date(target) : null;
         }
-
         function refreshUI() {
             const navMain = document.getElementById('nav-main-text');
             const navSub = document.getElementById('nav-sub-text');
             const prevBtn = document.getElementById('nav-prev');
             const nextBtn = document.getElementById('nav-next');
-            navMain.classList.remove('is-current');
-            navSub.classList.remove('is-current');
-            prevBtn.classList.remove('disabled');
-            nextBtn.classList.remove('disabled');
-
+            navMain.classList.remove('is-current'); navSub.classList.remove('is-current');
+            prevBtn.classList.remove('disabled'); nextBtn.classList.remove('disabled');
             if (activeTab === 'today') {
                 let dateTag = "";
                 if (currentDay.getTime() === REAL_TODAY.getTime()) dateTag = " (Today)";
                 else if (currentDay.getTime() === YESTERDAY.getTime()) dateTag = " (Yesterday)";
                 else if (currentDay.getTime() === TOMORROW.getTime()) dateTag = " (Tomorrow)";
-
                 navMain.innerText = currentDay.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + dateTag;
                 navSub.innerText = `Week ${getWeekNumber(currentDay)}, ${currentDay.getFullYear()}`;
                 if(currentDay.getTime() === REAL_TODAY.getTime()) navMain.classList.add('is-current');
-                
                 if (!getNextDateWithData(currentDay)) nextBtn.classList.add('disabled');
                 if (!getPreviousDateWithData(currentDay)) prevBtn.classList.add('disabled');
-
-                loadNoteData();
-                checkLockStatus();
+                loadNoteData(); checkLockStatus();
             } else if (activeTab === 'history') {
                 navMain.innerText = 'HISTORY';
                 navSub.innerText = `Week ${getWeekNumber(viewingWeekStart)}, ${viewingWeekStart.getFullYear()}`;
@@ -394,19 +315,15 @@
                 if(viewingWeekStart.getTime() === actualWeekStart.getTime()) { navMain.classList.add('is-current'); navSub.classList.add('is-current'); }
                 renderHistory();
             } else if (activeTab === 'vision') {
-                navMain.innerText = '3-2-1=0 VISION';
-                navSub.innerText = 'Upside-Down Framework';
-                prevBtn.classList.add('disabled');
-                nextBtn.classList.add('disabled');
+                navMain.innerText = '3-2-1=0 VISION'; navSub.innerText = 'Upside-Down Framework';
+                prevBtn.classList.add('disabled'); nextBtn.classList.add('disabled');
             } else {
                 navMain.innerText = activeTab.toUpperCase();
                 navSub.innerText = (activeTab === 'settings') ? "Control Center" : "System Information";
-                prevBtn.classList.add('disabled');
-                nextBtn.classList.add('disabled');
+                prevBtn.classList.add('disabled'); nextBtn.classList.add('disabled');
             }
             document.getElementById('display-goal').innerText = localStorage.getItem('levGoal') || "Set Goal";
         }
-
         function updateVisionBoardDisplay() {
             document.getElementById('view-3').innerText = localStorage.getItem('levGoal3') || "Set 3-Year Vision Statement";
             document.getElementById('view-2a').innerText = localStorage.getItem('levGoal2a') || "Set Milestone A";
@@ -414,7 +331,6 @@
             document.getElementById('view-1').innerText = localStorage.getItem('levGoal1') || "Set Annual Focus";
             document.getElementById('view-0').innerText = localStorage.getItem('levGoal') || "Set Quarterly Objective";
         }
-
         function renderHistory() {
             const grid = document.getElementById('history-grid'); grid.innerHTML = "";
             const query = document.getElementById('hist-search').value.toLowerCase().trim();
@@ -433,30 +349,19 @@
                 }
             }
         }
-
         function createCard(id, data) {
             const parts = id.split('-');
-            const d = new Date(parts[0], parts[1] - 1, parts[2]); 
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
             const formattedDateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-
             return `<div class="history-card-container" id="hist-${id}"><div class="history-card-inner"><div class="h-front"><div style="font-weight:bold; cursor:pointer; margin-bottom:8px; font-size:12px;" onclick="goToDate('${id}')">${formattedDateStr} 🔗</div><div class="h-entry"><b>(1)</b> ${data.t1 || ''}</div><div class="h-entry"><b>{2}</b> ${data.t2a || ''}</div><div class="h-entry"><b>{2}</b> ${data.t2b || ''}</div><div class="h-entry" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.6em;overflow:hidden;text-overflow:ellipsis;"><b>[4]</b> ${data.t4 || ''}</div><button type="button" class="flip-btn" onclick="flip('hist-${id}')">FLIP</button></div><div class="h-back"><p style="font-size:10px; line-height:1.4;">${data.bd || 'Empty'}</p><button type="button" class="flip-btn" onclick="flip('hist-${id}')">BACK</button></div></div></div>`;
         }
-
         function changeScope(gap) {
             if (activeTab === 'today') {
-                if (gap === -1) {
-                    const prev = getPreviousDateWithData(currentDay);
-                    if (prev) currentDay = prev;
-                } else {
-                    const next = getNextDateWithData(currentDay);
-                    if (next) currentDay = next;
-                }
-            } else if (activeTab === 'history') {
-                viewingWeekStart.setDate(viewingWeekStart.getDate() + (gap * 7));
-            }
+                if (gap === -1) { const prev = getPreviousDateWithData(currentDay); if (prev) currentDay = prev; }
+                else { const next = getNextDateWithData(currentDay); if (next) currentDay = next; }
+            } else if (activeTab === 'history') { viewingWeekStart.setDate(viewingWeekStart.getDate() + (gap * 7)); }
             refreshUI();
         }
-
         function switchTab(tab) {
             activeTab = tab;
             document.querySelectorAll('.footer-link').forEach(l => l.classList.remove('active'));
@@ -465,25 +370,19 @@
             document.getElementById(tab + '-view').classList.add('active');
             refreshUI();
         }
-
         function resetToCurrent() { currentDay = new Date(REAL_TODAY); viewingWeekStart = getWeekStart(REAL_TODAY); refreshUI(); }
-        
         function goToDate(id) {
             const parts = id.split('-');
             currentDay = new Date(parts[0], parts[1] - 1, parts[2]);
-            viewingWeekStart = getWeekStart(currentDay); 
-            switchTab('today'); 
+            viewingWeekStart = getWeekStart(currentDay);
+            switchTab('today');
         }
-        
         function checkLockStatus() {
-            const isEditable = isWithin3DayWindow(currentDay);
-            const isLocked = !isEditable;
-
+            const isLocked = !isWithin3DayWindow(currentDay);
             ['task-1', 'task-2a', 'task-2b', 'task-4', 'brain-dump', 'check-1', 'check-2a', 'check-2b', 'check-4'].forEach(f => document.getElementById(f).disabled = isLocked);
             document.getElementById('lock-msg').style.display = isLocked ? "block" : "none";
             document.getElementById('clip-bar').style.display = isLocked ? "none" : "flex";
         }
-
         function loadNoteData() {
             const id = getSafeId(currentDay);
             const data = JSON.parse(localStorage.getItem('levNotes') || "{}")[id] || {};
@@ -499,120 +398,51 @@
             ['task-1', 'task-2a', 'task-2b', 'task-4'].forEach(f => expand(document.getElementById(f)));
             runLogic(false);
         }
-
         function autoSave() {
             if (document.getElementById('task-1').disabled) return;
             const id = getSafeId(currentDay);
             const allNotes = JSON.parse(localStorage.getItem('levNotes') || "{}");
             const t1 = document.getElementById('task-1').value.trim(), t2a = document.getElementById('task-2a').value.trim(), t2b = document.getElementById('task-2b').value.trim(), t4 = document.getElementById('task-4').value.trim(), bd = document.getElementById('brain-dump').value.trim();
-            if (!t1 && !t2a && !t2b && !t4 && !bd) { delete allNotes[id]; } 
+            if (!t1 && !t2a && !t2b && !t4 && !bd) { delete allNotes[id]; }
             else { allNotes[id] = { t1, c1: document.getElementById('check-1').checked, t2a, c2a: document.getElementById('check-2a').checked, t2b, c2b: document.getElementById('check-2b').checked, t4, c4: document.getElementById('check-4').checked, bd }; }
             localStorage.setItem('levNotes', JSON.stringify(allNotes));
+            scheduleAutoPush();
         }
-
         function copyCurrentNote() {
-            const t1 = document.getElementById('task-1').value.trim();
-            const t2a = document.getElementById('task-2a').value.trim();
-            const t2b = document.getElementById('task-2b').value.trim();
-            const t4 = document.getElementById('task-4').value.trim();
-            const bd = document.getElementById('brain-dump').value.trim();
-
-            let textToCopy = `MUST:\n${t1}\n\nNEXT:\n${t2a}\n---\n${t2b}\n\nBEST:\n${t4}\n\nBRAIN DUMP:\n${bd}`;
-
+            const textToCopy = `MUST:\n${document.getElementById('task-1').value.trim()}\n\nNEXT:\n${document.getElementById('task-2a').value.trim()}\n---\n${document.getElementById('task-2b').value.trim()}\n\nBEST:\n${document.getElementById('task-4').value.trim()}\n\nBRAIN DUMP:\n${document.getElementById('brain-dump').value.trim()}`;
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(textToCopy).then(() => {
-                    alert("Data copied to system clipboard!");
-                }).catch(() => {
-                    fallbackCopy(textToCopy);
-                });
-            } else {
-                fallbackCopy(textToCopy);
-            }
+                navigator.clipboard.writeText(textToCopy).then(() => alert("Data copied!")).catch(() => fallbackCopy(textToCopy));
+            } else { fallbackCopy(textToCopy); }
         }
-
         function fallbackCopy(text) {
-            const textarea = document.createElement("textarea");
-            textarea.value = text;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand("copy");
-            document.body.removeChild(textarea);
-            alert("Data copied to system clipboard!");
+            const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); alert("Data copied!");
         }
-
         function pasteToCurrentNote() {
             if (navigator.clipboard && navigator.clipboard.readText) {
-                navigator.clipboard.readText().then(text => {
-                    parseAndApplyText(text);
-                }).catch(() => {
-                    promptPasteFallback();
-                });
-            } else {
-                promptPasteFallback();
-            }
+                navigator.clipboard.readText().then(text => parseAndApplyText(text)).catch(() => promptPasteFallback());
+            } else { promptPasteFallback(); }
         }
-
-        function promptPasteFallback() {
-            const userText = prompt("Paste your copied data here:");
-            if (userText) parseAndApplyText(userText);
-        }
-
+        function promptPasteFallback() { const userText = prompt("Paste your copied data here:"); if (userText) parseAndApplyText(userText); }
         function parseAndApplyText(text) {
-            if (!text || !text.trim()) {
-                alert("Clipboard is empty.");
-                return;
-            }
-
+            if (!text || !text.trim()) { alert("Clipboard empty."); return; }
             try {
                 let cleanText = text.replace(/\r\n/g, "\n");
                 let must = "", next1 = "", next2 = "", best = "", bd = "";
-
-                const mustIdx = cleanText.search(/MUST:/i);
-                const nextIdx = cleanText.search(/NEXT:/i);
-                const bestIdx = cleanText.search(/BEST:/i);
-                const bdIdx = cleanText.search(/BRAIN DUMP:/i);
-
-                if (mustIdx !== -1) {
-                    let end = (nextIdx !== -1) ? nextIdx : (bestIdx !== -1 ? bestIdx : (bdIdx !== -1 ? bdIdx : cleanText.length));
-                    must = cleanText.substring(mustIdx + 5, end).trim();
-                }
-
-                if (nextIdx !== -1) {
-                    let end = (bestIdx !== -1) ? bestIdx : (bdIdx !== -1 ? bdIdx : cleanText.length);
-                    let rawNext = cleanText.substring(nextIdx + 5, end).trim();
-                    let parts = rawNext.split(/---|\n---\n/);
-                    next1 = parts[0] ? parts[0].trim() : "";
-                    next2 = parts[1] ? parts[1].trim() : "";
-                }
-
-                if (bestIdx !== -1) {
-                    let end = (bdIdx !== -1) ? bdIdx : cleanText.length;
-                    best = cleanText.substring(bestIdx + 5, end).trim();
-                }
-
-                if (bdIdx !== -1) {
-                    bd = cleanText.substring(bdIdx + 11).trim();
-                }
-
+                const mustIdx = cleanText.search(/MUST:/i), nextIdx = cleanText.search(/NEXT:/i), bestIdx = cleanText.search(/BEST:/i), bdIdx = cleanText.search(/BRAIN DUMP:/i);
+                if (mustIdx !== -1) { let end = (nextIdx !== -1) ? nextIdx : (bestIdx !== -1 ? bestIdx : (bdIdx !== -1 ? bdIdx : cleanText.length)); must = cleanText.substring(mustIdx + 5, end).trim(); }
+                if (nextIdx !== -1) { let end = (bestIdx !== -1) ? bestIdx : (bdIdx !== -1 ? bdIdx : cleanText.length); let raw = cleanText.substring(nextIdx + 5, end).trim(); let parts = raw.split(/---/); next1 = parts[0] ? parts[0].trim() : ""; next2 = parts[1] ? parts[1].trim() : ""; }
+                if (bestIdx !== -1) { let end = (bdIdx !== -1) ? bdIdx : cleanText.length; best = cleanText.substring(bestIdx + 5, end).trim(); }
+                if (bdIdx !== -1) { bd = cleanText.substring(bdIdx + 11).trim(); }
                 let updated = false;
                 if (must) { document.getElementById('task-1').value = must; updated = true; }
                 if (next1) { document.getElementById('task-2a').value = next1; updated = true; }
                 if (next2) { document.getElementById('task-2b').value = next2; updated = true; }
                 if (best) { document.getElementById('task-4').value = best; updated = true; }
                 if (bd) { document.getElementById('brain-dump').value = bd; updated = true; }
-
-                if (updated) {
-                    ['task-1', 'task-2a', 'task-2b', 'task-4'].forEach(f => expand(document.getElementById(f)));
-                    runLogic(true);
-                    alert("Data parsed and pasted successfully!");
-                } else {
-                    alert("Could not detect MUST, NEXT, BEST or BRAIN DUMP tags in copied text.");
-                }
-            } catch(e) {
-                alert("Failed to parse clipboard data.");
-            }
+                if (updated) { ['task-1', 'task-2a', 'task-2b', 'task-4'].forEach(f => expand(document.getElementById(f))); runLogic(true); alert("Parsed & pasted!"); }
+                else { alert("Could not detect tags."); }
+            } catch(e) { alert("Failed to parse."); }
         }
-
         function runLogic(save = true) {
             const c1 = document.getElementById('check-1').checked;
             document.getElementById('sec-2').style.opacity = c1 ? "1" : "0.3";
@@ -622,47 +452,27 @@
             document.getElementById('sec-4').style.pointerEvents = (c1 && c2) ? "auto" : "none";
             if(save) autoSave();
         }
-
         function expand(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight) + 'px'; }
-        
-        function flip(id) { 
-            const elem = document.getElementById(id);
-            if (elem) elem.classList.toggle('flipped');
-        }
-        
-        function saveSettings() { 
-            localStorage.setItem('levGoal', document.getElementById('goal-input').value); 
-            localStorage.setItem('levGoal1', document.getElementById('goal-1-input').value); 
-            localStorage.setItem('levGoal2a', document.getElementById('goal-2a-input').value); 
-            localStorage.setItem('levGoal2b', document.getElementById('goal-2b-input').value); 
-            localStorage.setItem('levGoal3', document.getElementById('goal-3-input').value); 
+        function flip(id) { const elem = document.getElementById(id); if (elem) elem.classList.toggle('flipped'); }
+        function saveSettings() {
+            localStorage.setItem('levGoal', document.getElementById('goal-input').value);
+            localStorage.setItem('levGoal1', document.getElementById('goal-1-input').value);
+            localStorage.setItem('levGoal2a', document.getElementById('goal-2a-input').value);
+            localStorage.setItem('levGoal2b', document.getElementById('goal-2b-input').value);
+            localStorage.setItem('levGoal3', document.getElementById('goal-3-input').value);
             localStorage.setItem('levWeekStart', document.getElementById('week-start-select').value);
-            alert("Settings Saved!"); 
-            updateVisionBoardDisplay();
-            refreshUI(); 
+            alert("Settings Saved!"); updateVisionBoardDisplay(); refreshUI();
         }
-        
         function checkBackupReminder() {
             const last = localStorage.getItem('levLastBackup');
             if (!last || (REAL_TODAY - new Date(last)) / 86400000 >= 7) document.getElementById('backup-reminder').style.display = 'block';
         }
-        
         function exportJSON() {
-            const data = { 
-                notes: JSON.parse(localStorage.getItem('levNotes') || "{}"), 
-                goal: localStorage.getItem('levGoal') || "", 
-                goal1: localStorage.getItem('levGoal1') || "", 
-                goal2a: localStorage.getItem('levGoal2a') || "", 
-                goal2b: localStorage.getItem('levGoal2b') || "", 
-                goal3: localStorage.getItem('levGoal3') || "", 
-                weekStart: localStorage.getItem('levWeekStart') || "0" 
-            };
+            const data = { notes: JSON.parse(localStorage.getItem('levNotes') || "{}"), goal: localStorage.getItem('levGoal') || "", goal1: localStorage.getItem('levGoal1') || "", goal2a: localStorage.getItem('levGoal2a') || "", goal2b: localStorage.getItem('levGoal2b') || "", goal3: localStorage.getItem('levGoal3') || "", weekStart: localStorage.getItem('levWeekStart') || "0" };
             const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `leverage_${getSafeId(REAL_TODAY)}.json`; a.click();
-            localStorage.setItem('levLastBackup', REAL_TODAY.toISOString());
-            document.getElementById('backup-reminder').style.display = 'none';
+            localStorage.setItem('levLastBackup', REAL_TODAY.toISOString()); document.getElementById('backup-reminder').style.display = 'none';
         }
-
         function importJSON(e) {
             const file = e.target.files[0]; if (!file) return;
             const r = new FileReader(); r.onload = (ev) => {
@@ -675,12 +485,136 @@
                     if(d.goal2b !== undefined) localStorage.setItem('levGoal2b', d.goal2b);
                     if(d.goal3 !== undefined) localStorage.setItem('levGoal3', d.goal3);
                     if(d.weekStart !== undefined) localStorage.setItem('levWeekStart', d.weekStart);
-                    alert("Backup imported successfully!");
-                    location.reload();
-                } catch(err) {
-                    alert("Invalid backup file.");
-                }
+                    alert("Imported!"); location.reload();
+                } catch(err) { alert("Invalid file."); }
             }; r.readAsText(file);
+        }
+
+        /* ==================== DROPBOX SYNC ==================== */
+        function initDropboxUI() { updateDropboxStatus(); }
+        function updateDropboxStatus(state, msg) {
+            const el = document.getElementById('dropbox-status');
+            const btnConnect = document.getElementById('btn-dbx-connect');
+            const btnPush = document.getElementById('btn-dbx-push');
+            const btnPull = document.getElementById('btn-dbx-pull');
+            const btnDisconnect = document.getElementById('btn-dbx-disconnect');
+            const hasRefresh = !!localStorage.getItem(LS_KEY_REFRESH);
+            el.className = 'sync-status ' + (state || (hasRefresh ? 'connected' : 'disconnected'));
+            if (msg) { el.textContent = msg; }
+            else {
+                const last = localStorage.getItem(LS_KEY_SYNC_TS);
+                el.textContent = hasRefresh ? (last ? `Connected · last sync ${new Date(last).toLocaleString()}` : 'Connected') : 'Not connected';
+            }
+            btnConnect.style.display = hasRefresh ? 'none' : 'inline-block';
+            btnPush.disabled = !hasRefresh; btnPull.disabled = !hasRefresh; btnDisconnect.disabled = !hasRefresh;
+        }
+        function base64UrlEncode(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+        async function sha256(str) { const enc = new TextEncoder().encode(str); return crypto.subtle.digest('SHA-256', enc); }
+        async function generatePKCE() {
+            const verifierBytes = new Uint8Array(32); crypto.getRandomValues(verifierBytes);
+            const verifier = base64UrlEncode(verifierBytes);
+            const challenge = base64UrlEncode(await sha256(verifier));
+            return { verifier, challenge };
+        }
+        async function dropboxConnect() {
+            try {
+                const { verifier, challenge } = await generatePKCE();
+                localStorage.setItem(LS_KEY_VERIFIER, verifier);
+                const url = new URL('https://www.dropbox.com/oauth2/authorize');
+                url.searchParams.set('client_id', DROPBOX_APP_KEY);
+                url.searchParams.set('response_type', 'code');
+                url.searchParams.set('code_challenge', challenge);
+                url.searchParams.set('code_challenge_method', 'S256');
+                url.searchParams.set('redirect_uri', REDIRECT_URI);
+                url.searchParams.set('token_access_type', 'offline');
+                url.searchParams.set('scope', 'files.content.read files.content.write');
+                window.location.href = url.toString();
+            } catch (e) { alert("Connect failed: " + e.message); }
+        }
+        async function handleDropboxRedirect() {
+            const params = new URLSearchParams(window.location.search);
+            if (!params.has('code')) return;
+            const code = params.get('code');
+            const verifier = localStorage.getItem(LS_KEY_VERIFIER);
+            if (!verifier) { alert("PKCE verifier missing. Connect again."); return; }
+            try {
+                const body = new URLSearchParams();
+                body.set('code', code); body.set('grant_type', 'authorization_code');
+                body.set('client_id', DROPBOX_APP_KEY); body.set('redirect_uri', REDIRECT_URI);
+                body.set('code_verifier', verifier);
+                const resp = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: body });
+                if (!resp.ok) throw new Error("Token exchange failed: " + resp.status);
+                const data = await resp.json();
+                if (data.refresh_token) localStorage.setItem(LS_KEY_REFRESH, data.refresh_token);
+                localStorage.removeItem(LS_KEY_VERIFIER);
+                history.replaceState({}, document.title, window.location.pathname);
+                updateDropboxStatus();
+                alert("Dropbox connected!");
+            } catch (e) { alert("Auth error: " + e.message); }
+        }
+        async function getAccessToken() {
+            const refresh = localStorage.getItem(LS_KEY_REFRESH);
+            if (!refresh) throw new Error("No refresh token");
+            const body = new URLSearchParams();
+            body.set('grant_type', 'refresh_token'); body.set('refresh_token', refresh);
+            body.set('client_id', DROPBOX_APP_KEY);
+            const resp = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: body });
+            if (!resp.ok) throw new Error("Refresh failed");
+            const data = await resp.json();
+            return data.access_token;
+        }
+        async function dropboxPushManual() { await dropboxPush(true); }
+        async function dropboxPush(silent = false) {
+            try {
+                if (!silent) updateDropboxStatus('syncing', 'Pushing...');
+                const token = await getAccessToken();
+                const data = { notes: JSON.parse(localStorage.getItem('levNotes') || "{}"), goal: localStorage.getItem('levGoal') || "", goal1: localStorage.getItem('levGoal1') || "", goal2a: localStorage.getItem('levGoal2a') || "", goal2b: localStorage.getItem('levGoal2b') || "", goal3: localStorage.getItem('levGoal3') || "", weekStart: localStorage.getItem('levWeekStart') || "0", lastModified: new Date().toISOString() };
+                const content = JSON.stringify(data);
+                const resp = await fetch('https://content.dropboxapi.com/2/files/upload', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token, 'Dropbox-API-Arg': JSON.stringify({ path: DBX_FILE_PATH, mode: 'overwrite', autorename: false, mute: false }), 'Content-Type': 'application/octet-stream' },
+                    body: content
+                });
+                if (!resp.ok) throw new Error("Upload failed: " + resp.status);
+                localStorage.setItem(LS_KEY_SYNC_TS, new Date().toISOString());
+                updateDropboxStatus('connected');
+                if (!silent) alert("Pushed to Dropbox!");
+            } catch (e) { updateDropboxStatus('error', e.message); if (!silent) alert("Push failed: " + e.message); }
+        }
+        async function dropboxPullManual() {
+            if (!confirm("This will overwrite local data with the Dropbox backup. Continue?")) return;
+            try {
+                updateDropboxStatus('syncing', 'Pulling...');
+                const token = await getAccessToken();
+                const resp = await fetch('https://content.dropboxapi.com/2/files/download', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token, 'Dropbox-API-Arg': JSON.stringify({ path: DBX_FILE_PATH }) }
+                });
+                if (!resp.ok) throw new Error("Download failed: " + resp.status);
+                const text = await resp.text();
+                const d = JSON.parse(text);
+                if(d.notes) localStorage.setItem('levNotes', JSON.stringify(d.notes));
+                if(d.goal !== undefined) localStorage.setItem('levGoal', d.goal);
+                if(d.goal1 !== undefined) localStorage.setItem('levGoal1', d.goal1);
+                if(d.goal2a !== undefined) localStorage.setItem('levGoal2a', d.goal2a);
+                if(d.goal2b !== undefined) localStorage.setItem('levGoal2b', d.goal2b);
+                if(d.goal3 !== undefined) localStorage.setItem('levGoal3', d.goal3);
+                if(d.weekStart !== undefined) localStorage.setItem('levWeekStart', d.weekStart);
+                localStorage.setItem(LS_KEY_SYNC_TS, new Date().toISOString());
+                updateDropboxStatus('connected');
+                alert("Pulled from Dropbox! Reloading...");
+                location.reload();
+            } catch (e) { updateDropboxStatus('error', e.message); alert("Pull failed: " + e.message); }
+        }
+        function dropboxDisconnect() {
+            if (!confirm("Disconnect Dropbox? Local data will remain.")) return;
+            localStorage.removeItem(LS_KEY_REFRESH); localStorage.removeItem(LS_KEY_SYNC_TS); localStorage.removeItem(LS_KEY_VERIFIER);
+            updateDropboxStatus(); alert("Disconnected.");
+        }
+        function scheduleAutoPush() {
+            if (!localStorage.getItem(LS_KEY_REFRESH)) return;
+            if (autoPushTimer) clearTimeout(autoPushTimer);
+            autoPushTimer = setTimeout(() => { dropboxPush(true); }, 5000);
         }
         if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js'); }
     </script>
