@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Leverage System V3.8.6</title>
+    <title>Daily Leverage System V3.8.7</title>
     <link rel="icon" type="image/png" href="logoforapp.png">
     <link rel="apple-touch-icon" href="logoforapp.png">
     <link rel="manifest" href="manifest.json">
@@ -175,7 +175,7 @@
                     <button type="button" id="btn-dbx-pull" class="btn-sync pull" onclick="dropboxPullManual()" disabled>⬇ Pull</button>
                     <button type="button" id="btn-dbx-disconnect" class="btn-sync disconnect" onclick="dropboxDisconnect()" disabled>Disconnect</button>
                 </div>
-                <div style="font-size:10px; color:#777; line-height:1.5; margin-bottom:15px;">Sync stores one backup file in your Dropbox App Folder. Auto-push happens ~5s after you stop typing.</div>
+                <div style="font-size:10px; color:#777; line-height:1.5; margin-bottom:15px;">Sync stores one backup file in your Dropbox App Folder. Auto-push happens ~5s after you stop typing. Auto-pull/push on startup compares server &amp; local timestamps.</div>
                 <hr style="margin:20px 0;">
                 <button type="button" onclick="exportJSON()" style="width:100%; padding:8px; background:#3498db; color:white; border:none; margin-bottom:5px; cursor:pointer; border-radius:5px;">Export Backup</button>
                 <button type="button" onclick="document.getElementById('fileIn').click()" style="width:100%; padding:8px; background:#e67e22; color:white; border:none; cursor:pointer; border-radius:5px;">Import Backup</button>
@@ -196,7 +196,7 @@
                     <li><b>= 4 (BEST):</b> One more act that makes it your Best day.</li>
                 </ul>
                 <div class="disclaimer-box"><span class="disclaimer-title">DISCLAIMER</span><div class="disclaimer-text">Free and open-source. Data saved locally in your browser. Use Export/Backup regularly. Dropbox sync is optional and uses your own Dropbox account.</div></div>
-                <div style="font-size:11px; color:#999; text-align:center; margin-top:20px;">Version 3.8.6 (Dropbox Sync via PKCE)</div>
+                <div style="font-size:11px; color:#999; text-align:center; margin-top:20px;">Version 3.8.7 (Auto Startup Sync)</div>
             </div>
         </div>
 
@@ -243,7 +243,11 @@
             updateVisionBoardDisplay();
             refreshUI();
             initDropboxUI();
-            handleDropboxRedirect();
+            handleDropboxRedirect().then(() => {
+                // Only auto-sync if not in the middle of OAuth redirect handling
+                const params = new URLSearchParams(window.location.search);
+                if (!params.has('code')) autoSyncOnStartup();
+            });
         };
 
         function getWeekStart(d) {
@@ -404,7 +408,16 @@
             const allNotes = JSON.parse(localStorage.getItem('levNotes') || "{}");
             const t1 = document.getElementById('task-1').value.trim(), t2a = document.getElementById('task-2a').value.trim(), t2b = document.getElementById('task-2b').value.trim(), t4 = document.getElementById('task-4').value.trim(), bd = document.getElementById('brain-dump').value.trim();
             if (!t1 && !t2a && !t2b && !t4 && !bd) { delete allNotes[id]; }
-            else { allNotes[id] = { t1, c1: document.getElementById('check-1').checked, t2a, c2a: document.getElementById('check-2a').checked, t2b, c2b: document.getElementById('check-2b').checked, t4, c4: document.getElementById('check-4').checked, bd }; }
+            else {
+                allNotes[id] = {
+                    t1, c1: document.getElementById('check-1').checked,
+                    t2a, c2a: document.getElementById('check-2a').checked,
+                    t2b, c2b: document.getElementById('check-2b').checked,
+                    t4, c4: document.getElementById('check-4').checked,
+                    bd,
+                    lastModified: new Date().toISOString()
+                };
+            }
             localStorage.setItem('levNotes', JSON.stringify(allNotes));
             scheduleAutoPush();
         }
@@ -563,12 +576,89 @@
             const data = await resp.json();
             return data.access_token;
         }
+
+        /* ==================== AUTO STARTUP SYNC (NEW in 3.8.7) ==================== */
+        function getLocalLastModified() {
+            const allNotes = JSON.parse(localStorage.getItem('levNotes') || "{}");
+            let latest = 0;
+            for (const id in allNotes) {
+                const ts = allNotes[id]?.lastModified;
+                if (ts) {
+                    const t = new Date(ts).getTime();
+                    if (!isNaN(t) && t > latest) latest = t;
+                }
+            }
+            // Also consider the last sync timestamp as a fallback local change marker
+            const lastSync = localStorage.getItem(LS_KEY_SYNC_TS);
+            if (lastSync) {
+                const t = new Date(lastSync).getTime();
+                if (!isNaN(t) && t > latest) latest = t;
+            }
+            return latest;
+        }
+
+        async function getRemoteMetadata() {
+            const token = await getAccessToken();
+            const resp = await fetch('https://api.dropboxapi.com/2/files/get_metadata', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ path: DBX_FILE_PATH })
+            });
+            if (resp.status === 409) {
+                // File not found on Dropbox
+                return null;
+            }
+            if (!resp.ok) throw new Error("Metadata fetch failed: " + resp.status);
+            const meta = await resp.json();
+            return new Date(meta.server_modified).getTime();
+        }
+
+        async function autoSyncOnStartup() {
+            if (!localStorage.getItem(LS_KEY_REFRESH)) return;
+            try {
+                updateDropboxStatus('syncing', 'Checking sync...');
+                const remoteTs = await getRemoteMetadata();
+                const localTs = getLocalLastModified();
+
+                if (remoteTs === null) {
+                    // No file on Dropbox yet: push local data
+                    await dropboxPush(true);
+                    return;
+                }
+
+                if (remoteTs > localTs) {
+                    // Remote is newer → silent pull
+                    await dropboxPull(true);
+                } else if (localTs > remoteTs) {
+                    // Local is newer → push
+                    await dropboxPush(true);
+                } else {
+                    // Already in sync
+                    updateDropboxStatus('connected');
+                }
+            } catch (e) {
+                updateDropboxStatus('error', 'Startup sync failed: ' + e.message);
+            }
+        }
+
         async function dropboxPushManual() { await dropboxPush(true); }
         async function dropboxPush(silent = false) {
             try {
                 if (!silent) updateDropboxStatus('syncing', 'Pushing...');
                 const token = await getAccessToken();
-                const data = { notes: JSON.parse(localStorage.getItem('levNotes') || "{}"), goal: localStorage.getItem('levGoal') || "", goal1: localStorage.getItem('levGoal1') || "", goal2a: localStorage.getItem('levGoal2a') || "", goal2b: localStorage.getItem('levGoal2b') || "", goal3: localStorage.getItem('levGoal3') || "", weekStart: localStorage.getItem('levWeekStart') || "0", lastModified: new Date().toISOString() };
+                const data = {
+                    notes: JSON.parse(localStorage.getItem('levNotes') || "{}"),
+                    goal: localStorage.getItem('levGoal') || "",
+                    goal1: localStorage.getItem('levGoal1') || "",
+                    goal2a: localStorage.getItem('levGoal2a') || "",
+                    goal2b: localStorage.getItem('levGoal2b') || "",
+                    goal3: localStorage.getItem('levGoal3') || "",
+                    weekStart: localStorage.getItem('levWeekStart') || "0",
+                    lastModified: new Date().toISOString()
+                };
                 const content = JSON.stringify(data);
                 const resp = await fetch('https://content.dropboxapi.com/2/files/upload', {
                     method: 'POST',
@@ -581,10 +671,20 @@
                 if (!silent) alert("Pushed to Dropbox!");
             } catch (e) { updateDropboxStatus('error', e.message); if (!silent) alert("Push failed: " + e.message); }
         }
+
         async function dropboxPullManual() {
             if (!confirm("This will overwrite local data with the Dropbox backup. Continue?")) return;
             try {
-                updateDropboxStatus('syncing', 'Pulling...');
+                await dropboxPull(false);
+            } catch (e) {
+                updateDropboxStatus('error', e.message);
+                alert("Pull failed: " + e.message);
+            }
+        }
+
+        async function dropboxPull(silent = false) {
+            try {
+                if (!silent) updateDropboxStatus('syncing', 'Pulling...');
                 const token = await getAccessToken();
                 const resp = await fetch('https://content.dropboxapi.com/2/files/download', {
                     method: 'POST',
@@ -602,10 +702,20 @@
                 if(d.weekStart !== undefined) localStorage.setItem('levWeekStart', d.weekStart);
                 localStorage.setItem(LS_KEY_SYNC_TS, new Date().toISOString());
                 updateDropboxStatus('connected');
-                alert("Pulled from Dropbox! Reloading...");
-                location.reload();
-            } catch (e) { updateDropboxStatus('error', e.message); alert("Pull failed: " + e.message); }
+                if (!silent) {
+                    alert("Pulled from Dropbox! Reloading...");
+                    location.reload();
+                } else {
+                    // Silent pull: refresh UI without reload to avoid jarring experience
+                    refreshUI();
+                    updateVisionBoardDisplay();
+                }
+            } catch (e) {
+                if (!silent) throw e;
+                updateDropboxStatus('error', e.message);
+            }
         }
+
         function dropboxDisconnect() {
             if (!confirm("Disconnect Dropbox? Local data will remain.")) return;
             localStorage.removeItem(LS_KEY_REFRESH); localStorage.removeItem(LS_KEY_SYNC_TS); localStorage.removeItem(LS_KEY_VERIFIER);
